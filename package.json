@@ -24,7 +24,7 @@
     "chrome-launcher": "^1.2.3",
     "lighthouse": "^13.6.0",
     "typescript": "^6.0.3",
-    "wrangler": "^4.162.0"
+    "wrangler": "^4.169.1"
   },
   "allowScripts": {
     "esbuild": true,
