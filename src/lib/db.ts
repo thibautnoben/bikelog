@@ -368,6 +368,7 @@ export interface GearRule {
   set_name: string | null;
   set_description: string | null;
   set_private_note: string | null;
+  set_sport_type: string | null;
 }
 
 export type RuleFields = Omit<GearRule, 'id' | 'athlete_id' | 'position' | 'enabled'>;
@@ -380,7 +381,7 @@ export interface GearAssignment {
   from_gear_id: string | null;
   to_gear_id: string;
   marked_commute: number;
-  /** Comma-separated: gear, commute, name, description, private_note. */
+  /** Comma-separated: gear, commute, name, description, private_note, sport_type. */
   changed_fields: string | null;
   warning: string | null;
   rule_id: number | null;
@@ -427,13 +428,13 @@ export async function addRule(athleteId: string, r: RuleFields): Promise<void> {
     .prepare(
       `INSERT INTO gear_rules
          (athlete_id, position, name, start_place_id, end_place_id, power_meter, sport_type,
-          gear_id, mark_commute, set_name, set_description, set_private_note)
+          gear_id, mark_commute, set_name, set_description, set_private_note, set_sport_type)
        VALUES (?1, (SELECT COALESCE(MAX(position), 0) + 1 FROM gear_rules WHERE athlete_id = ?1),
-               ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)`,
+               ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)`,
     )
     .bind(
       athleteId, r.name, r.start_place_id, r.end_place_id, r.power_meter, r.sport_type,
-      r.gear_id, r.mark_commute, r.set_name, r.set_description, r.set_private_note,
+      r.gear_id, r.mark_commute, r.set_name, r.set_description, r.set_private_note, r.set_sport_type,
     )
     .run();
 }
@@ -442,12 +443,13 @@ export async function updateRule(athleteId: string, id: number, r: RuleFields): 
   await db()
     .prepare(
       `UPDATE gear_rules SET name = ?3, start_place_id = ?4, end_place_id = ?5, power_meter = ?6, sport_type = ?7,
-         gear_id = ?8, mark_commute = ?9, set_name = ?10, set_description = ?11, set_private_note = ?12
+         gear_id = ?8, mark_commute = ?9, set_name = ?10, set_description = ?11, set_private_note = ?12,
+         set_sport_type = ?13
        WHERE id = ?1 AND athlete_id = ?2`,
     )
     .bind(
       id, athleteId, r.name, r.start_place_id, r.end_place_id, r.power_meter, r.sport_type,
-      r.gear_id, r.mark_commute, r.set_name, r.set_description, r.set_private_note,
+      r.gear_id, r.mark_commute, r.set_name, r.set_description, r.set_private_note, r.set_sport_type,
     )
     .run();
 }

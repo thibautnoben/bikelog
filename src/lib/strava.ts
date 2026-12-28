@@ -208,6 +208,7 @@ export interface ActivityChanges {
   description?: string;
   /** Undocumented by Strava; the caller checks the response to see whether it was accepted. */
   private_note?: string;
+  sport_type?: string;
 }
 
 /** Updates an activity and returns Strava's updated (detailed) activity. */

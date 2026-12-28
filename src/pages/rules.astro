@@ -83,6 +83,8 @@ if (Astro.request.method === 'POST') {
         if (gearId && !bikes.some((b) => b.id === gearId)) throw new Error('Unknown bike');
         const power = str('power_meter');
         const sport = str('sport_type');
+        const setSport = on('sport_type') ? str('set_sport_type') : null;
+        if (setSport && !RIDE_SPORT_TYPES.includes(setSport)) throw new Error('Unknown ride type');
         const rule: RuleFields = {
           name: str('name'),
           start_place_id: ownPlace('start_place_id'),
@@ -94,8 +96,9 @@ if (Astro.request.method === 'POST') {
           set_name: on('name') ? str('set_name') : null,
           set_description: on('description') ? text('set_description') : null,
           set_private_note: on('private_note') ? text('set_private_note') : null,
+          set_sport_type: setSport,
         };
-        if (!rule.gear_id && !rule.mark_commute && !rule.set_name && !rule.set_description && !rule.set_private_note) {
+        if (!rule.gear_id && !rule.mark_commute && !rule.set_name && !rule.set_description && !rule.set_private_note && !rule.set_sport_type) {
           throw new Error('Choose at least one field for the rule to change (and fill in its value).');
         }
         if (str('intent') === 'add_rule') await addRule(athlete.id, rule);
@@ -163,12 +166,14 @@ const FIELD_LABELS: Record<string, string> = {
   name: 'title',
   description: 'description',
   private_note: 'private note',
+  sport_type: 'ride type',
 };
 
 /** What a rule changes, e.g. ['bike → Commuter', 'commute', 'title “Morning commute”']. */
 function actions(r: GearRule): string[] {
   const list: string[] = [];
   if (r.gear_id) list.push(`bike → ${bikeName(r.gear_id)}`);
+  if (r.set_sport_type) list.push(`ride type → ${r.set_sport_type}`);
   if (r.mark_commute) list.push('commute');
   if (r.set_name) list.push(`title “${r.set_name}”`);
   if (r.set_description) list.push('description');
@@ -212,8 +217,8 @@ const activeBikes = bikes.filter((b) => !b.retired);
 <Layout title="Rules">
   <h1>Rules</h1>
   <p class="muted">
-    When a new ride is uploaded to Strava, the first matching rule updates it: bike, commute, title, description
-    and/or private note — you choose which. All conditions of a rule must match; leave a condition on “any” to ignore
+    When a new ride is uploaded to Strava, the first matching rule updates it: bike, ride type, commute, title,
+    description and/or private note — you choose which. All conditions of a rule must match; leave a condition on “any” to ignore
     it.
   </p>
   {
@@ -375,6 +380,15 @@ const activeBikes = bikes.filter((b) => !b.retired);
         </div>
         <div class="action">
           <label class="checkbox">
+            <input type="checkbox" name="do_sport_type" value="1" checked={!!editing?.set_sport_type} />
+            Ride type
+          </label>
+          <select name="set_sport_type" data-action="do_sport_type" aria-label="Ride type">
+            {RIDE_SPORT_TYPES.map((t) => <option value={t} selected={editing?.set_sport_type === t}>{t}</option>)}
+          </select>
+        </div>
+        <div class="action">
+          <label class="checkbox">
             <input type="checkbox" name="do_commute" value="1" checked={!!editing?.mark_commute} />
             Mark as commute
           </label>
@@ -531,7 +545,11 @@ const activeBikes = bikes.filter((b) => !b.retired);
                             {change ? (
                               Object.keys(changes).map((k) => (
                                 <span class="action-tag">
-                                  {k === 'gear_id' ? `bike → ${bikeName(rule.gear_id)}` : FIELD_LABELS[k] ?? k}
+                                  {k === 'gear_id'
+                                    ? `bike → ${bikeName(rule.gear_id)}`
+                                    : k === 'sport_type'
+                                      ? `ride type → ${rule.set_sport_type}`
+                                      : FIELD_LABELS[k] ?? k}
                                 </span>
                               ))
                             ) : (

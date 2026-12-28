@@ -33,7 +33,8 @@ Bikes, kilometres and rides come from Strava; the app runs on Cloudflare Workers
   with the CSV attached; *Send now* sends it immediately. E-mails go through [Resend](https://resend.com).
 - **Rules** (`/rules`) update a ride automatically when it is uploaded to Strava, based on start
   location, end location, whether a power meter recorded the ride, and the ride type. Each rule
-  chooses which fields it changes: bike, commute flag, title, description and/or private note.
+  chooses which fields it changes: bike, ride type (Strava sport type), commute flag, title, description
+  and/or private note.
   Private notes are not in Strava's documented API; the change log shows when Strava ignores one.
   Rules are checked top to bottom and the first match wins. Locations are named places with a
   radius. *Test on past rides* previews the rules on the last 30 days, 3 months or year and can
