@@ -68,6 +68,7 @@ const FIELD_NAMES: Record<keyof ActivityChanges, string> = {
   name: 'name',
   description: 'description',
   private_note: 'private_note',
+  sport_type: 'sport_type',
 };
 
 /**
@@ -82,6 +83,7 @@ export function ruleChanges(rule: GearRule, activity: StravaActivity): ActivityC
   if (rule.set_description && activity.description !== rule.set_description) changes.description = rule.set_description;
   if (rule.set_private_note && activity.private_note !== rule.set_private_note)
     changes.private_note = rule.set_private_note;
+  if (rule.set_sport_type && activity.sport_type !== rule.set_sport_type) changes.sport_type = rule.set_sport_type;
   return changes;
 }
 
